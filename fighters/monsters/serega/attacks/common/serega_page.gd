@@ -26,7 +26,7 @@ func _physics_process(delta: float) -> void:
 		attack.burst(at, Color("f68cbf"))
 		attack.beat()
 		for angle in [-0.7, -0.35, 0.0, 0.35, 0.7]:
-			var fragment = attack.shot(at, dir.rotated(angle) * 110.0, Color("ffe7f7"), 13, 1, 3.5)
+			var fragment = attack.shot(at, dir.rotated(angle) * 110.0, Color("ffe7f7"), 11, 1, 3.5)
 			fragment.spin = 5.0 if angle > 0.0 else -5.0
 			fragment.life = 2.8
 	queue_free()

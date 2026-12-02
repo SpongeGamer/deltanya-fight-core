@@ -16,7 +16,7 @@ func _physics_process(delta: float) -> void:
 			for i in 6:
 				var angle: float = TAU * float(i) / 6.0 + phase
 				var dir := Vector2.from_angle(angle)
-				attack.shot(at + dir * 9.0, dir * 100.0, Color("f7c5ec"), 14, 1, 3.5)
+				attack.shot(at + dir * 9.0, dir * 100.0, Color("f7c5ec"), 12, 1, 3.5)
 	if age >= 1.05:
 		queue_free()
 

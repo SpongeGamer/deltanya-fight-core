@@ -1,21 +1,51 @@
 extends Monster
 class_name TyomnySeroga
 
-const ATTACK_SCENES: Array[PackedScene] = [
+const FINALE := preload("res://fighters/monsters/serega/attacks/finale/finale.tscn")
+
+# ── Фазы ──────────────────────────────────────────────────────────────────────
+# Каждая фаза — свой набор паттернов и своя сложность (variation 0..3).
+# Фаза выбирается по оставшемуся HP, как у секретных боссов Deltarune.
+const PHASE_1: Array[PackedScene] = [
 	preload("res://fighters/monsters/serega/attacks/scorelines/scorelines.tscn"),
 	preload("res://fighters/monsters/serega/attacks/piano/piano.tscn"),
 	preload("res://fighters/monsters/serega/attacks/strings/strings.tscn"),
 	preload("res://fighters/monsters/serega/attacks/marks/marks.tscn"),
-	preload("res://fighters/monsters/serega/attacks/keys/keys.tscn"),
+	preload("res://fighters/monsters/serega/attacks/keys/keys.tscn")
+]
+const PHASE_2: Array[PackedScene] = [
 	preload("res://fighters/monsters/serega/attacks/noktyurn/noktyurn.tscn"),
 	preload("res://fighters/monsters/serega/attacks/shadows/shadows.tscn"),
 	preload("res://fighters/monsters/serega/attacks/counterpoint/counterpoint.tscn"),
-	preload("res://fighters/monsters/serega/attacks/tishina/tishina.tscn"),
-	preload("res://fighters/monsters/serega/attacks/echo/echo.tscn")
+	preload("res://fighters/monsters/serega/attacks/echo/echo.tscn"),
+	preload("res://fighters/monsters/serega/attacks/disonans/disonans.tscn"),
+	preload("res://fighters/monsters/serega/attacks/piano/piano.tscn")
 ]
-const FINALE := preload("res://fighters/monsters/serega/attacks/finale/finale.tscn")
-const ATTACK_ANIMS: Array[String] = ["attack_noktyurn", "attack_disonans", "attack_krescendo", "attack_tishina", "attack_disonans", "attack_noktyurn", "attack_krescendo", "attack_disonans", "attack_tishina", "attack_noktyurn"]
+const PHASE_3: Array[PackedScene] = [
+	preload("res://fighters/monsters/serega/attacks/krescendo/krescendo.tscn"),
+	preload("res://fighters/monsters/serega/attacks/orchestra/orchestra.tscn"),
+	preload("res://fighters/monsters/serega/attacks/metronome/metronome.tscn"),
+	preload("res://fighters/monsters/serega/attacks/resonance/resonance.tscn"),
+	preload("res://fighters/monsters/serega/attacks/shadows/shadows.tscn")
+]
+const PHASE_4: Array[PackedScene] = [
+	preload("res://fighters/monsters/serega/attacks/remix/remix.tscn"),
+	preload("res://fighters/monsters/serega/attacks/stretto/stretto.tscn"),
+	preload("res://fighters/monsters/serega/attacks/disonans/disonans.tscn"),
+	preload("res://fighters/monsters/serega/attacks/krescendo/krescendo.tscn"),
+	preload("res://fighters/monsters/serega/attacks/resonance/resonance.tscn")
+]
+const PHASES: Array = [PHASE_1, PHASE_2, PHASE_3, PHASE_4]
+
+# Пороги HP (доля от максимума), после которых наступает следующая фаза.
+const PHASE_2_HP := 0.75
+const PHASE_3_HP := 0.55
+const PHASE_4_HP := 0.35
+
+const ANIM_CYCLE: Array[String] = ["attack_noktyurn", "attack_disonans", "attack_krescendo", "attack_tishina"]
+
 var _next_attack: int = 0
+var _announced_phase: int = 0
 var _finale_pending: bool = false
 var _finale_active: bool = false
 var _finale_done: bool = false
@@ -38,6 +68,13 @@ var _pulse_tween: Tween
 	"Финальный аккорд\nбудет твоим.",
 	"Устал?\nЯ только начинаю.",
 	"Тишина — это тоже музыка.\nСамая громкая."
+]
+
+@export_multiline var phase_lines: PackedStringArray = [
+	"",
+	"Тональность сменилась...\nТеперь слушай внимательнее.",
+	"Крещендо!\nГромче. Быстрее. Без пощады.",
+	"Вот мой настоящий темп.\nДиссонанс - это я."
 ]
 
 var _last_line_index: int = -1
@@ -83,6 +120,20 @@ func get_pre_attack_dialogue() -> Array[DE]:
 		final_line.text_volume_pitch_max = voice_pitch_max
 		var final_dialogue: Array[DE] = [final_line]
 		return final_dialogue
+	var phase := _current_phase()
+	if phase > _announced_phase and phase < phase_lines.size():
+		_announced_phase = phase
+		var phase_text := phase_lines[phase]
+		if not phase_text.strip_edges().is_empty():
+			var phase_line := DialogueText.new()
+			phase_line.speaker_name          = "Темный Серега"
+			phase_line.text                  = phase_text
+			phase_line.text_speed            = 18.0
+			phase_line.text_sound            = voice_sound
+			phase_line.text_volume_db        = voice_volume_db
+			phase_line.text_volume_pitch_min = voice_pitch_min
+			phase_line.text_volume_pitch_max = voice_pitch_max
+			return [phase_line]
 	if pre_attack_lines.is_empty():
 		return []
 
@@ -135,6 +186,21 @@ func take_damage(p_character: Character, p_damage: int) -> void:
 	else:
 		super.take_damage(p_character, p_damage)
 
+func _current_phase() -> int:
+	var frac := float(current_hp) / float(maxi(1, get_max_hp()))
+	if frac >= PHASE_2_HP:
+		return 0
+	if frac >= PHASE_3_HP:
+		return 1
+	if frac >= PHASE_4_HP:
+		return 2
+	return 3
+
+
+func _attack_pool(p_phase: int) -> Array:
+	return PHASES[clampi(p_phase, 0, PHASES.size() - 1)]
+
+
 func start_attack() -> float:
 	attacks.clear()
 	var attack: Node2D
@@ -143,12 +209,15 @@ func start_attack() -> float:
 		_finale_active = true
 		attack = FINALE.instantiate() as Node2D
 		_set_attack_anim("attack_krescendo", 1.0)
+		attack.set("variation", 3)
 	else:
-		var index: int = _next_attack % ATTACK_SCENES.size()
+		var phase := _current_phase()
+		var pool: Array = _attack_pool(phase)
+		var index: int = _next_attack % pool.size()
 		_next_attack += 1
-		attack = ATTACK_SCENES[index].instantiate() as Node2D
-		_set_attack_anim(ATTACK_ANIMS[index], 1.0)
-	attack.set("variation", 1 if _next_attack > ATTACK_SCENES.size() else 0)
+		attack = (pool[index] as PackedScene).instantiate() as Node2D
+		_set_attack_anim(ANIM_CYCLE[_next_attack % ANIM_CYCLE.size()], 1.0)
+		attack.set("variation", phase)
 	attack.set("caster", self)
 	attack.position = Global.CENTER
 	get_parent().add_child(attack)

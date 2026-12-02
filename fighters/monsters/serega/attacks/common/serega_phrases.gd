@@ -13,6 +13,7 @@ func phrase(kind: int, side: int, gap: int, speed: float, tint: Color, edge: int
 	formation.entry_edge = edge
 	formation.lean = tilt
 	formation.turn_amount = turn
+	formation.damage_scale = 1.0 + 0.06 * float(variation)
 	field.add_child(formation)
 
 func cue(side: int, kind: int) -> void:

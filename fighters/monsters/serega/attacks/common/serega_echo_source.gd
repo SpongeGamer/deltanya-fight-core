@@ -13,7 +13,7 @@ func _ready() -> void:
 	note.visual = 3
 	note.color = Color.WHITE
 	note.radius = 6.0
-	note.damage = 15
+	note.damage = 13
 	note.life = 9.0
 	note.bounds = 300.0
 	add_child(note)
@@ -39,7 +39,7 @@ func _physics_process(delta: float) -> void:
 		polarity = -polarity
 		attack.burst(at, Color("d99de8"))
 		for a in [-0.35, 0.0, 0.35]:
-			var fragment = attack.shot(at, direction.rotated(a) * 92.0, Color("d8b7ff"), 12, 1, 3.5)
+			var fragment = attack.shot(at, direction.rotated(a) * 92.0, Color("d8b7ff"), 11, 1, 3.5)
 			fragment.spin = 4.0
 	if age > 7.2:
 		queue_free()

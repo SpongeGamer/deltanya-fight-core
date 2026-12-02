@@ -36,7 +36,7 @@ func _physics_process(delta: float) -> void:
 		attack.burst(at, Color("f8b6e4"))
 		attack.beat()
 		for a in [-0.19, 0.0, 0.19]:
-			var note = attack.shot(at, direction_to_soul.rotated(a) * 95.0, Color("f2c2ed"), 13, 1, 3.5)
+			var note = attack.shot(at, direction_to_soul.rotated(a) * 95.0, Color("f2c2ed"), 11, 1, 3.5)
 			note.spin = 4.0
 	if age > 8.5:
 		queue_free()

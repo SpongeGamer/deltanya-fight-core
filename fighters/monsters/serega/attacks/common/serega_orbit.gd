@@ -26,7 +26,7 @@ func _ready() -> void:
 		note.visual = 0 if mode == 0 else 1
 		note.radius = 4.0
 		note.color = Color("f5b5e4") if i % 2 == 0 else Color("caa9ff")
-		note.damage = 14
+		note.damage = 12
 		note.life = 4.8
 		note.bounds = 300.0
 		add_child(note)

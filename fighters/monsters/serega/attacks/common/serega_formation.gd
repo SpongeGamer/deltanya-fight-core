@@ -20,6 +20,7 @@ var entry_edge: int = -1
 var lean: float = 0.0
 var turn_amount: float = 0.0
 var base_angle: float = 0.0
+var damage_scale: float = 1.0
 
 func _ready() -> void:
 	var is_vertical: bool = kind != 0
@@ -40,7 +41,7 @@ func _ready() -> void:
 		if i >= gap and i < gap + 3:
 			continue
 		var p = SHOT.new()
-		p.damage = 14 if kind != 3 else 15
+		p.damage = roundi((12.0 if kind != 3 else 13.0) * damage_scale)
 		p.radius = 4.0 if kind != 2 else 5.0
 		p.life = 5.0
 		p.bounds = 500.0

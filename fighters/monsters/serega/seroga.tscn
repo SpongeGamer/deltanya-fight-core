@@ -176,8 +176,8 @@ idle_lines = PackedStringArray("Он тихо напевает что-то по�
 opening_line_singular = "Из темноты появляется Темный Серега."
 title = "Темный Серега"
 base_fighter_stats = Dictionary[int, int]({
-0: 1200,
-1: 10,
+0: 2200,
+1: 5,
 2: 4,
 4: 1
 })

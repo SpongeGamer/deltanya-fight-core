@@ -48,9 +48,10 @@ func wait(seconds: float) -> Signal:
 func shot(pos: Vector2, vel: Vector2, tint: Color = PALE, damage_value: int = 14, visual_type: int = 0, hit_radius: float = 4.0):
 	var bullet = SHOT.new()
 	bullet.position = pos
-	bullet.velocity = vel
+	# Чем выше variation (фаза), тем плотнее паттерны; урон растёт мягко.
+	bullet.velocity = vel * (1.0 + 0.07 * float(variation))
 	bullet.color = tint
-	bullet.damage = damage_value
+	bullet.damage = roundi(float(damage_value) * (0.9 + 0.08 * float(variation)))
 	bullet.visual = visual_type
 	bullet.radius = hit_radius
 	field.add_child(bullet)

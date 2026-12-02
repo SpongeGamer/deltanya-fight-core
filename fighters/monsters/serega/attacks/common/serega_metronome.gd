@@ -10,7 +10,7 @@ func _ready() -> void:
 	var note = SHOT.new()
 	note.visual = 5
 	note.radius = 7.0
-	note.damage = 15
+	note.damage = 13
 	note.life = 9.0
 	note.bounds = 300.0
 	note.position = bob_position
@@ -30,7 +30,7 @@ func _physics_process(delta: float) -> void:
 			var at: Vector2 = attack.to_local(bob.global_position)
 			attack.burst(at, Color("f6b6dd"))
 			for a in [-0.35, 0.0, 0.35]:
-				var note = attack.shot(at, Vector2(0, 100).rotated(a), Color("e6b7f5"), 12, 1, 3.5)
+				var note = attack.shot(at, Vector2(0, 100).rotated(a), Color("e6b7f5"), 10, 1, 3.5)
 				note.spin = 4.0
 	queue_redraw()
 	if age > 8.0:

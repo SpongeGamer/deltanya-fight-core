@@ -14,7 +14,7 @@ func _ready() -> void:
 		var note = SHOT.new()
 		note.visual = 6
 		note.radius = 4.0
-		note.damage = 14
+		note.damage = 12
 		note.color = Color("f5c0df")
 		note.life = 4.2
 		note.bounds = 300.0
