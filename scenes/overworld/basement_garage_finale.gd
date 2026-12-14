@@ -3,8 +3,10 @@ extends Node2D
 const DIALOGUE_SCENE := preload("res://scenes/prefabs/dialogue_system.tscn")
 const VOICE_EGOR := preload("res://globals/sounds/voices/egor_voice.ogg")
 const VOICE_KATE := preload("res://globals/sounds/voices/kate_voice.ogg")
-const PORTRAIT_EGOR := preload("res://assets/portraits/test_egor.png")
+const VOICE_SEREGA := preload("res://globals/sounds/voices/serega_voice.ogg")
+const PORTRAIT_EGOR := preload("res://assets/portraits/test_egor_light.png")
 const PORTRAIT_KATE := preload("res://assets/portraits/test_kate.png")
+const PORTRAIT_SEREGA := preload("res://assets/main_characters/light_serega.png")
 
 const ANNE_POS := Vector2(258, 314)
 const EGOR_POS := Vector2(222, 314)
@@ -29,13 +31,20 @@ func _ready() -> void:
 	_show_dialogue()
 
 func _make_white_cover() -> void:
-	_white_layer = CanvasLayer.new()
-	_white_layer.layer = 100
-	add_child(_white_layer)
-	_white = ColorRect.new()
-	_white.color = Color.WHITE
-	_white.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_white_layer.add_child(_white)
+	# Подхватываем слой предыдущей сцены, не открывая ни одного кадра.
+	_white_layer = get_tree().get_first_node_in_group("serega_finale_cover") as CanvasLayer
+	if not is_instance_valid(_white_layer):
+		_white_layer = CanvasLayer.new()
+		_white_layer.layer = 100
+		get_tree().root.add_child(_white_layer)
+		_white = ColorRect.new()
+		_white.name = "White"
+		_white.color = Color.WHITE
+		_white.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_white_layer.add_child(_white)
+		_white.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	else:
+		_white = _white_layer.get_node("White") as ColorRect
 
 func _setup_party() -> void:
 	_anne = OverworldParty.spawn_player_if_needed()
@@ -67,21 +76,24 @@ func _place_lying(actor: Node2D, where: Vector2) -> void:
 		light.play("idle_down")
 
 func _fade_in_and_wake_up() -> void:
-	var reveal := create_tween()
-	reveal.tween_property(_white, "color:a", 0.0, 1.2)
+	await get_tree().create_timer(0.35).timeout
+	var reveal := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	reveal.tween_property(_white, "color:a", 0.0, 2.0)
 	await reveal.finished
-	await get_tree().create_timer(0.45).timeout
-	var rise := create_tween().set_parallel(true)
+	_white_layer.queue_free()
+	await get_tree().create_timer(0.7).timeout
+
+	# Как у KateBody в starter_black_world: лежачая поза меняется на
+	# стоячую целиком, а не вращается на глазах. Герои встают по очереди.
 	for actor in [_anne, _egor, _kate]:
 		if is_instance_valid(actor):
 			var light := actor.get_node_or_null("LightSprite") as AnimatedSprite2D
 			if light:
-				rise.tween_property(light, "rotation", 0.0, 0.55)
-	await rise.finished
-	for actor in [_anne, _egor, _kate]:
-		if is_instance_valid(actor):
-			actor.last_direction = Vector2.DOWN
-			actor.call("_play_idle_animation")
+				light.rotation = 0.0
+				actor.last_direction = Vector2.DOWN
+				actor.call("_play_idle_animation")
+		await get_tree().create_timer(0.45).timeout
+	await get_tree().create_timer(0.35).timeout
 
 func _line(speaker: String, words: String, voice: AudioStream, portrait: Texture2D) -> DialogueText:
 	var line := DialogueText.new()
@@ -100,18 +112,27 @@ func _show_dialogue() -> void:
 	layer.layer = 10
 	add_child(layer)
 	var dialogue = DIALOGUE_SCENE.instantiate()
-	dialogue.dialogue = [
-		_line("", "Мы вернулись...", null, null),
-		_line("Егор", "Все целы?", VOICE_EGOR, PORTRAIT_EGOR),
-		_line("Катя", "Да. И мы больше никого не оставим одного.", VOICE_KATE, PORTRAIT_KATE)
+	var lines: Array[DE] = [
+		_line("Катя", "Неужели...", VOICE_KATE, PORTRAIT_KATE),
+		_line("Егор", "Да не верю я...", VOICE_EGOR, PORTRAIT_EGOR),
+		_line("Катя", "Что значит, мы всё это время были в гараже?", VOICE_KATE, PORTRAIT_KATE),
+		_line("Егор", "А как же... Никита? Ксюша? Аня? Максим?", VOICE_EGOR, PORTRAIT_EGOR),
+		_line("", "Аня молча всхлипывает...", null, null),
+		_line("Катя", "Нет, нет, нет... Да что же это... такое...", VOICE_KATE, PORTRAIT_KATE),
+		_line("", "Вы слышите звуки сверху.", null, null),
+		_line("Серега", "Вы чего там забыли внизу? Уронили чего?", VOICE_SEREGA, PORTRAIT_SEREGA),
+		_line("Егор", "СЕРЕГА?", VOICE_EGOR, PORTRAIT_EGOR),
+		_line("Серега", "Да я, да. Я говорю — вы зачем вниз спустились?", VOICE_SEREGA, PORTRAIT_SEREGA),
+		_line("Егор", "Да так... Неважно. Уже нашли что нужно. Прости.", VOICE_EGOR, PORTRAIT_EGOR),
+		_line("Катя", "А Никита рядом с тобой?", VOICE_KATE, PORTRAIT_KATE),
+		_line("Серега", "Ну конечно. Мы же говорили вам, что за водой и сигаретами поедем.", VOICE_SEREGA, PORTRAIT_SEREGA),
+		_line("", "Вы дружно ахуели.", null, null),
+		_line("Егор", "Точно...", VOICE_EGOR, PORTRAIT_EGOR),
+		_line("Катя", "[i]Шёпотом:[/i] Знаете, ребята, пожалуй, потом это обсудим... Давайте выбираться...", VOICE_KATE, PORTRAIT_KATE),
+		_line("", "Вы дружно согласились.", null, null)
 	]
+	dialogue.dialogue = lines
 	dialogue.caller = self
 	dialogue.release_player_on_finish = false
 	layer.add_child(dialogue)
-	await dialogue.tree_exited
-	if is_instance_valid(_anne):
-		_anne.can_move = true
-	if is_instance_valid(_egor):
-		_egor.start_following()
-	if is_instance_valid(_kate):
-		_kate.start_following()
+	# Катсцена заканчивается на месте: до следующей сцены движение не включаем.

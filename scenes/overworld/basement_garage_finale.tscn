@@ -201,7 +201,7 @@ texture = ExtResource("1_hlwbc")
 [sub_resource type="TileSet" id="TileSet_kgkf2"]
 sources/0 = SubResource("TileSetAtlasSource_hlwbc")
 
-[node name="basement_garage_finale" type="Node2D"]
+[node name="basement_garage_finale" type="Node2D" groups=["scene_manages_party"]]
 script = ExtResource("6_finale")
 
 [node name="Layer1" type="TileMapLayer" parent="."]

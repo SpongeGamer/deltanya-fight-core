@@ -15,6 +15,9 @@ func phrase(kind: int, side: int, gap: int, speed: float, tint: Color, edge: int
 	formation.turn_amount = turn
 	formation.damage_scale = 1.0 + 0.06 * float(variation)
 	field.add_child(formation)
+	var directions: Array[Vector2] = [Vector2.DOWN, Vector2.LEFT, Vector2.UP, Vector2.RIGHT]
+	var entry := -directions[edge % 4] * 68.0 if edge >= 0 else Vector2(float(side) * 68.0, 0)
+	launch_fx(entry, tint, "snd_weaponpull")
 
 func cue(side: int, kind: int) -> void:
 	var mark = CUE.new()

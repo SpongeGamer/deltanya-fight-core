@@ -40,6 +40,10 @@ func _on_scene_loaded(_scene: Node = null) -> void:
 	await get_tree().process_frame
 
 	if not _traveling:
+		# Некоторые катсцены сами расставляют и блокируют всю группу.
+		# Повторный автоспавн здесь уничтожил бы их актёров и позы.
+		if get_tree().current_scene and get_tree().current_scene.is_in_group("scene_manages_party"):
+			return
 		OverworldParty.spawn_companions()
 		return
 

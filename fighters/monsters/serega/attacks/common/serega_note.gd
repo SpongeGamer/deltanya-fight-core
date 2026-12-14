@@ -1,7 +1,6 @@
 extends Pellet
 
 const NOTE := preload("res://fighters/monsters/serega/res/dark_note.png")
-const SHARD := preload("res://fighters/monsters/serega/res/shard.png")
 const RECORD := preload("res://fighters/monsters/serega/res/record.png")
 const MARKED := preload("res://fighters/monsters/serega/res/marked_note.png")
 const KEY := preload("res://fighters/monsters/serega/res/key.png")
@@ -10,7 +9,7 @@ const RESONANCE := preload("res://fighters/monsters/serega/res/resonance.png")
 
 var velocity := Vector2.ZERO
 var color := Color.WHITE
-var visual := 0 # note, shard, record, marked note
+var visual := 0 # note, alternate note, record, marked note
 var radius := 4.0
 var spin := 0.0
 var curve := 0.0
@@ -37,7 +36,7 @@ func _ready() -> void:
 	add_child(hitbox)
 	_sprite = Sprite2D.new()
 	match visual:
-		1: _sprite.texture = SHARD
+		1: _sprite.texture = NOTE
 		2: _sprite.texture = RECORD
 		3: _sprite.texture = MARKED
 		4: _sprite.texture = KEY

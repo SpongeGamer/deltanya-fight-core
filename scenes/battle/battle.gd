@@ -248,27 +248,39 @@ func _finish_serega_battle() -> void:
 	for character: Character in Global.characters:
 		character.do_animation(Character.Animations.IDLE)
 
-	# Панели расходятся, а белая вспышка скрывает смену сцены.
-	var ui_tween := create_tween().set_parallel(true)
-	ui_tween.tween_property($BottomPanel, "position:y", 560.0, 0.75)
-	ui_tween.tween_property($TPBar, "position:x", -180.0, 0.75)
-	ui_tween.tween_property($Characters, "position:x", -220.0, 0.75)
-	ui_tween.tween_property($Monsters, "position:x", 860.0, 0.75)
-	ui_tween.tween_property($SoulCage, "position:y", -180.0, 0.75)
-	ui_tween.tween_property($Soul, "position:y", -180.0, 0.75)
+	# Музыка гаснет одновременно с уходом интерфейса, а не после смены сцены.
+	Sounds.fade_out_current(2.4)
+	var ui_tween := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	ui_tween.tween_property($BottomPanel, "position:y", 560.0, 1.8)
+	ui_tween.tween_property($TPBar, "position:x", -180.0, 1.8)
+	ui_tween.tween_property($Characters, "position:x", -220.0, 1.8)
+	ui_tween.tween_property($Monsters, "position:x", 860.0, 1.8)
+	ui_tween.tween_property($SoulCage, "position:y", -180.0, 1.8)
+	ui_tween.tween_property($Soul, "position:y", -180.0, 1.8)
 
+	# CanvasLayer живёт в root, поэтому белый экран не пропадёт даже на
+	# кадр между удалением старой и созданием новой сцены.
 	var layer := CanvasLayer.new()
 	layer.layer = 100
-	add_child(layer)
+	layer.add_to_group("serega_finale_cover")
+	get_tree().root.add_child(layer)
 	var white := ColorRect.new()
+	white.name = "White"
 	white.color = Color(1.0, 1.0, 1.0, 0.0)
-	white.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	white.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(white)
-	var white_tween := create_tween()
-	white_tween.tween_property(white, "color:a", 1.0, 1.35)
-	await ui_tween.finished
+	white.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var white_tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	white_tween.tween_interval(0.4)
+	white_tween.tween_property(white, "color:a", 1.0, 2.2)
 	await white_tween.finished
 
+	# Сохраняем HP и экипировку до уничтожения боевых экземпляров.
+	for i in mini(Global.party.size(), Global.characters.size()):
+		if is_instance_valid(Global.characters[i]):
+			PartyData.save_from_character(Global.party[i], Global.characters[i])
+	Global.last_defeated_monster = "темный серега"
+	Global.battle_standalone = false
 	Global.party = ["anne", "egor", "kate"]
 	Global.is_dark_world = false
 	Global.battle_in_progress = false

@@ -14,6 +14,7 @@ var variation: int = 0
 var caster: Node2D
 var field: Node2D
 var over: Node2D
+var _last_launch_fx_ms: int = -1000
 
 func _ready() -> void:
 	var clip := Control.new()
@@ -56,7 +57,18 @@ func shot(pos: Vector2, vel: Vector2, tint: Color = PALE, damage_value: int = 14
 	bullet.visual = visual_type
 	bullet.radius = hit_radius
 	field.add_child(bullet)
+	launch_fx(pos, tint)
 	return bullet
+
+# Один звук и вспышка на залп, а не на каждую ноту в аккорде.
+func launch_fx(pos: Vector2, tint: Color = PALE, sound_name: String = "snd_power") -> void:
+	var now := Time.get_ticks_msec()
+	if now - _last_launch_fx_ms < 160:
+		return
+	_last_launch_fx_ms = now
+	var visible_pos := Vector2(clampf(pos.x, -67.0, 67.0), clampf(pos.y, -67.0, 67.0))
+	burst(visible_pos, tint)
+	Sounds.play(sound_name, 0.42)
 
 func soul_pos() -> Vector2:
 	var soul := get_tree().get_first_node_in_group("soul") as Soul
@@ -81,6 +93,7 @@ func group(origin: Vector2, target: Vector2, mode: int = 0, dir: float = 1.0) ->
 	obj.spin_direction = dir
 	obj.harder = variation > 0
 	field.add_child(obj)
+	launch_fx(origin, VIOLET)
 
 func page(origin: Vector2, velocity: Vector2, delay: float = 1.0) -> void:
 	var obj = PAPER.new()
@@ -89,6 +102,7 @@ func page(origin: Vector2, velocity: Vector2, delay: float = 1.0) -> void:
 	obj.split_after = delay
 	obj.attack = self
 	field.add_child(obj)
+	launch_fx(origin, PALE)
 
 class Atmosphere extends Node2D:
 	var t: float = 0.0
