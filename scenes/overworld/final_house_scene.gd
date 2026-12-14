@@ -17,6 +17,8 @@ var _exit_opened := false
 
 func _ready() -> void:
 	Global.is_dark_world = false
+	Global.party.clear()
+	Global.party.assign(["anne"])
 	Sounds.set_music("home", 0.2)
 	_check_open_exit()
 
