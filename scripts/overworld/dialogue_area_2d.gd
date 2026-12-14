@@ -33,6 +33,12 @@ func _process(_delta: float) -> void:
 			player_node = i
 		return
 
+	# После отпускания кнопки разрешаем повторное взаимодействие, если игрок
+	# все еще стоит в зоне. Без этого нужно каждый раз выходить и заходить.
+	if not player_body_in and not _is_active and not Input.is_action_pressed("interact") \
+			and overlaps_body(player_node):
+		player_body_in = true
+
 	if !activate_instant and player_body_in:
 		if only_activate_once and has_activated_already:
 			set_process(false)

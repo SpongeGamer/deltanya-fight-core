@@ -9,7 +9,10 @@ const max_speed: int = 125
 const acceleration: float = 22.5
 const friction: float = 16.5
 
-var can_move: bool = true
+var can_move: bool = true:
+	set(value):
+		# Диалог заканчивается раньше меню и пытается разморозить игрока.
+		can_move = value and not has_meta("overworld_menu_open")
 var last_direction: Vector2 = Vector2.DOWN
 
 var position_history: Array = []

@@ -3,6 +3,7 @@ extends Node2D
 signal save_menu_closed
 
 const SaveMenuScene := preload("res://ui/overworld/save_menu.tscn")
+var _menu_open := false
 
 func _ready() -> void:
 	var anim := get_node_or_null("AnimatedSprite2D")
@@ -12,12 +13,17 @@ func _ready() -> void:
 ## Вызывается из DialogueFunction при взаимодействии с точкой.
 ## Лечит пати, блокирует игрока и открывает меню сохранения.
 func open_save_menu() -> void:
+	if _menu_open:
+		return
+	_menu_open = true
 	_heal_party()
 
 	# Явно блокируем движение на случай если dialogue_area не успел
 	var player := get_tree().get_first_node_in_group("player")
-	if player:
+	if is_instance_valid(player):
+		player.set_meta("overworld_menu_open", true)
 		player.can_move = false
+		player.velocity = Vector2.ZERO
 
 	var cl := CanvasLayer.new()
 	cl.layer = 20
@@ -25,13 +31,19 @@ func open_save_menu() -> void:
 
 	var menu := SaveMenuScene.instantiate()
 	cl.add_child(menu)
-	menu.closed.connect(func():
+	var finish := func():
+		if not _menu_open:
+			return
+		_menu_open = false
 		save_menu_closed.emit()
-		cl.queue_free()
+		if is_instance_valid(cl) and not cl.is_queued_for_deletion():
+			cl.queue_free()
 		# Возвращаем управление после закрытия меню
-		if player:
+		if is_instance_valid(player):
+			player.remove_meta("overworld_menu_open")
 			player.can_move = true
-	)
+	menu.closed.connect(finish)
+	menu.tree_exiting.connect(finish)
 
 func _heal_party() -> void:
 	if Global.characters.is_empty():
