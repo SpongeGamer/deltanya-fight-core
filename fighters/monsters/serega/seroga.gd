@@ -2,13 +2,14 @@ extends Monster
 class_name TyomnySeroga
 
 const FINALE := preload("res://fighters/monsters/serega/attacks/finale/finale.tscn")
+const GUITAR_RIFF := preload("res://fighters/monsters/serega/attacks/guitar_riff/guitar_riff.tscn")
 
 # ── Фазы ──────────────────────────────────────────────────────────────────────
 # Каждая фаза — свой набор паттернов и своя сложность (variation 0..3).
 # Фаза выбирается по оставшемуся HP, как у секретных боссов Deltarune.
 const PHASE_1: Array[PackedScene] = [
 	preload("res://fighters/monsters/serega/attacks/scorelines/scorelines.tscn"),
-	preload("res://fighters/monsters/serega/attacks/piano/piano.tscn"),
+	GUITAR_RIFF,
 	preload("res://fighters/monsters/serega/attacks/strings/strings.tscn"),
 	preload("res://fighters/monsters/serega/attacks/marks/marks.tscn"),
 	preload("res://fighters/monsters/serega/attacks/keys/keys.tscn")
@@ -19,11 +20,11 @@ const PHASE_2: Array[PackedScene] = [
 	preload("res://fighters/monsters/serega/attacks/counterpoint/counterpoint.tscn"),
 	preload("res://fighters/monsters/serega/attacks/echo/echo.tscn"),
 	preload("res://fighters/monsters/serega/attacks/disonans/disonans.tscn"),
-	preload("res://fighters/monsters/serega/attacks/piano/piano.tscn")
+	GUITAR_RIFF
 ]
 const PHASE_3: Array[PackedScene] = [
 	preload("res://fighters/monsters/serega/attacks/krescendo/krescendo.tscn"),
-	preload("res://fighters/monsters/serega/attacks/orchestra/orchestra.tscn"),
+	GUITAR_RIFF,
 	preload("res://fighters/monsters/serega/attacks/metronome/metronome.tscn"),
 	preload("res://fighters/monsters/serega/attacks/resonance/resonance.tscn"),
 	preload("res://fighters/monsters/serega/attacks/shadows/shadows.tscn")
@@ -187,12 +188,15 @@ func take_damage(p_character: Character, p_damage: int) -> void:
 		super.take_damage(p_character, p_damage)
 
 func _current_phase() -> int:
-	var frac := float(current_hp) / float(maxi(1, get_max_hp()))
-	if frac >= PHASE_2_HP:
+	# Путь Mercy проходит те же фазы, что и путь FIGHT. Берем наибольший
+	# достигнутый прогресс: нанесенный урон или накопленную пощаду.
+	var hp_progress := 1.0 - float(current_hp) / float(maxi(1, get_max_hp()))
+	var progress := maxf(hp_progress, mercy_percent)
+	if progress < 1.0 - PHASE_2_HP:
 		return 0
-	if frac >= PHASE_3_HP:
+	if progress < 1.0 - PHASE_3_HP:
 		return 1
-	if frac >= PHASE_4_HP:
+	if progress < 1.0 - PHASE_4_HP:
 		return 2
 	return 3
 

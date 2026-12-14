@@ -35,10 +35,13 @@ func is_moving(threshold: float = 1.0) -> bool:
 	# Используется для механик "синий/оранжевый" (стой/двигайся).
 	return velocity.length_squared() > threshold * threshold
 
-func hurt(p_damage: int) -> void:
+func hurt(p_damage: int, p_ignore_defense: bool = false) -> void:
 	if invulnerable:
 		return
-	get_parent().hurt(5 * p_damage)
+	if p_ignore_defense and get_parent().has_method("hurt_unmitigated"):
+		get_parent().hurt_unmitigated(p_damage)
+	else:
+		get_parent().hurt(5 * p_damage)
 	invulnerable_state()
 
 func invulnerable_state()-> void:

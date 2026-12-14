@@ -4,10 +4,11 @@ const SHOT := preload("res://fighters/monsters/serega/attacks/common/serega_note
 const SCORE := preload("res://fighters/monsters/serega/res/torn_score.png")
 const ORBIT := preload("res://fighters/monsters/serega/attacks/common/serega_orbit.gd")
 const PAPER := preload("res://fighters/monsters/serega/attacks/common/serega_page.gd")
-const PALE := Color("ffe7f7")
-const PINK := Color("f68cbf")
-const VIOLET := Color("b58ce8")
-const RED := Color("ff708c")
+# Палитра усилителя и сцены: теплый янтарь, электрический синий и красный.
+const PALE := Color("ffe3a0")
+const PINK := Color("ffad42")
+const VIOLET := Color("73bbff")
+const RED := Color("ff635c")
 
 var variation: int = 0
 var caster: Node2D

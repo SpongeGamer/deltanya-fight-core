@@ -363,6 +363,18 @@ func hurt(p_damage: int) -> void:
 	else:
 		faint() 
 
+# Используется только особыми атаками, где урон должен быть честно задан
+# дизайнером и не зависеть от экипировки персонажа.
+func hurt_unmitigated(p_damage: int) -> void:
+	shake_sprite(4.0)
+	current_hp -= maxi(1, p_damage)
+	create_text(str(maxi(1, p_damage)), Color.WHITE)
+	Sounds.play("snd_hurt1")
+	if current_hp > 0:
+		_play_hurt_animation()
+	else:
+		faint()
+
 func _play_hurt_animation() -> void:
 	var health_percent = float(current_hp) / float(get_max_hp())
 	

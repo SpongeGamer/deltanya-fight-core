@@ -1,10 +1,11 @@
-[gd_scene load_steps=12 format=4 uid="uid://ce0e1df6cxaib"]
+[gd_scene load_steps=13 format=4 uid="uid://ce0e1df6cxaib"]
 
 [ext_resource type="Texture2D" uid="uid://kvjj3os6js8o" path="res://assets/tilesets/PostApoc_Workshop.png" id="1_hlwbc"]
 [ext_resource type="Texture2D" uid="uid://b2c1fcixnn3wm" path="res://assets/tilesets/PostApoc_Workshop_RoomTiles.png" id="2_kgkf2"]
 [ext_resource type="Texture2D" uid="uid://6lmnk8muqm7r" path="res://assets/tilesets/house_walls.png" id="3_uiakm"]
 [ext_resource type="Script" uid="uid://ct404q8dpij18" path="res://scripts/overworld/camera_controller.gd" id="4_f6tgh"]
 [ext_resource type="PackedScene" uid="uid://b8ny5hm5wkufg" path="res://ui/settings/settings_menu.tscn" id="5_oug14"]
+[ext_resource type="Script" path="res://scenes/overworld/basement_garage_finale.gd" id="6_finale"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_772ij"]
 texture = ExtResource("1_hlwbc")
@@ -201,6 +202,7 @@ texture = ExtResource("1_hlwbc")
 sources/0 = SubResource("TileSetAtlasSource_hlwbc")
 
 [node name="basement_garage_finale" type="Node2D"]
+script = ExtResource("6_finale")
 
 [node name="Layer1" type="TileMapLayer" parent="."]
 z_index = -4000

@@ -176,6 +176,31 @@ func hurt(p_damage: int) -> void:
 		get_tree().change_scene_to_file(
 			"res://scenes/menus/lost_screen/lost_screen.tscn")
 
+func hurt_unmitigated(p_damage: int) -> void:
+	if _is_ending:
+		return
+	var alive_characters: Array[Character] = []
+	for character: Character in Global.characters:
+		if character.alive:
+			alive_characters.append(character)
+	if alive_characters.is_empty():
+		return
+	var character: Character = alive_characters.pick_random()
+	character.hurt_unmitigated(p_damage)
+
+	var still_alive := Global.characters.any(func(c): return c.alive)
+	if not still_alive and not _is_ending:
+		_is_ending = true
+		await get_tree().create_timer(1.2).timeout
+		Global.battle_in_progress = false
+		await Sounds.fade_out_current(0.35)
+		PostProcessing.fade_out()
+		await PostProcessing.fade_finished
+		queue_free()
+		Sounds.play("snd_rudebuster_swing", 0.6)
+		get_tree().change_scene_to_file(
+			"res://scenes/menus/lost_screen/lost_screen.tscn")
+
 func monster_killed(p_monster: Monster, p_context: Global.DefeatContext) -> void:
 	# Отслеживаем исход для Шрумпов
 	if p_monster.is_in_group("shrump"):
@@ -196,6 +221,9 @@ func monster_killed(p_monster: Monster, p_context: Global.DefeatContext) -> void
 		_is_ending = true
 		$BottomPanel.continue_battle = false
 		$BottomPanel/AttackTiming.focused = false
+		if p_monster is TyomnySeroga:
+			await _finish_serega_battle()
+			return
 		if (p_monster is NikitaBoss or p_monster is MiniNikita) and p_context == Global.DefeatContext.FLEE:
 			await p_monster.exit_finished
 		for character: Character in Global.characters:
@@ -215,6 +243,38 @@ func monster_killed(p_monster: Monster, p_context: Global.DefeatContext) -> void
 			SceneTransition.travel(Global.battle_origin_scene, "", Global.is_dark_world)
 		else:
 			queue_free()
+
+func _finish_serega_battle() -> void:
+	for character: Character in Global.characters:
+		character.do_animation(Character.Animations.IDLE)
+
+	# Панели расходятся, а белая вспышка скрывает смену сцены.
+	var ui_tween := create_tween().set_parallel(true)
+	ui_tween.tween_property($BottomPanel, "position:y", 560.0, 0.75)
+	ui_tween.tween_property($TPBar, "position:x", -180.0, 0.75)
+	ui_tween.tween_property($Characters, "position:x", -220.0, 0.75)
+	ui_tween.tween_property($Monsters, "position:x", 860.0, 0.75)
+	ui_tween.tween_property($SoulCage, "position:y", -180.0, 0.75)
+	ui_tween.tween_property($Soul, "position:y", -180.0, 0.75)
+
+	var layer := CanvasLayer.new()
+	layer.layer = 100
+	add_child(layer)
+	var white := ColorRect.new()
+	white.color = Color(1.0, 1.0, 1.0, 0.0)
+	white.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(white)
+	var white_tween := create_tween()
+	white_tween.tween_property(white, "color:a", 1.0, 1.35)
+	await ui_tween.finished
+	await white_tween.finished
+
+	Global.party = ["anne", "egor", "kate"]
+	Global.is_dark_world = false
+	Global.battle_in_progress = false
+	Global.player_return_position = Vector2.ZERO
+	Global.set_flag("serega_defeated")
+	get_tree().change_scene_to_file("res://scenes/overworld/basement_garage_finale.tscn")
 
 func _show_battle_dialogue(lines: Array[DE]) -> void:
 	var canvas_layer := CanvasLayer.new()
