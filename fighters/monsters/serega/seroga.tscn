@@ -10,7 +10,7 @@ script = ExtResource("2_act")
 title = "Слушать"
 text = "  * Ты прислушиваешься к музыке Сереги.
   * Под диссонансом слышна усталость."
-spare_percent = 5
+spare_percent = 7
 metadata/_custom_type_script = "uid://bwvvm6kvpsqi1"
 
 [sub_resource type="Resource" id="Resource_act2"]
@@ -18,7 +18,7 @@ script = ExtResource("2_act")
 title = "Вспомнить"
 text = "  * Ты напоминаешь ему о настоящем Сереге.
   * Темный Серега на секунду замолкает."
-spare_percent = 10
+spare_percent = 7
 metadata/_custom_type_script = "uid://bwvvm6kvpsqi1"
 
 [sub_resource type="Resource" id="Resource_act3"]
@@ -27,7 +27,7 @@ title = "Отдохнуть"
 text = "  * Ты говоришь ему: хватит.
   * Можно просто остановиться.
   * Он смотрит на тебя долго."
-spare_percent = 12
+spare_percent = 7
 metadata/_custom_type_script = "uid://bwvvm6kvpsqi1"
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_7wtle"]
@@ -176,7 +176,7 @@ idle_lines = PackedStringArray("Он тихо напевает что-то по�
 opening_line_singular = "Из темноты появляется Темный Серега."
 title = "Темный Серега"
 base_fighter_stats = Dictionary[int, int]({
-0: 2200,
+0: 1200,
 1: 5,
 2: 4,
 4: 1
