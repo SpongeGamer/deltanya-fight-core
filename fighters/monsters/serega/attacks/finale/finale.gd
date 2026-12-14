@@ -1,50 +1,56 @@
-extends "res://fighters/monsters/serega/attacks/common/serega_phrases.gd"
+extends Node2D
 
-# Пять тактов последнего соло: нотный стан и вибрирующие струны с разрывами
-# чередуются с веером, преследующим эхом и прямым аккордом.
+# Финал воспроизводит настоящие атаки других врагов по очереди, без наложения.
+# В списке все пять атак Starwalker, затем выбранные атаки остальных боссов.
+const STAGES := [
+	{"scene": preload("res://fighters/monsters/starwalker/attacks/star_shower/star_shower.tscn"), "seconds": 8.8},
+	{"scene": preload("res://fighters/monsters/shroompals/shroompal/attacks/spore_rain/spore_rain.tscn"), "seconds": 13.1},
+	{"scene": preload("res://fighters/monsters/starwalker/attacks/wing_wave/wing_wave.tscn"), "seconds": 8.7},
+	{"scene": preload("res://fighters/monsters/clippy/attacks/prediction_line/prediction_line.tscn"), "seconds": 10.0},
+	{"scene": preload("res://fighters/monsters/starwalker/attacks/true_starwalker/true_starwalker.tscn"), "seconds": 9.0},
+	{"scene": preload("res://fighters/monsters/captcha/attacks/symbol_rain/symbol_rain.tscn"), "seconds": 9.0},
+	{"scene": preload("res://fighters/monsters/starwalker/attacks/star_drift/star_drift.tscn"), "seconds": 9.8},
+	{"scene": preload("res://fighters/monsters/knyaz/attacks/monolog/monolog.tscn"), "seconds": 14.0},
+	{"scene": preload("res://fighters/monsters/starwalker/attacks/star_stream/star_stream.tscn"), "seconds": 8.4},
+]
+const INTRO := 0.55
+const BREAK := 0.55
+const OUTRO := 0.5
+
+var variation: int = 0
+var caster: Node2D
+
+func _ready() -> void:
+	add_to_group("serega_finale_remix")
+	call_deferred("run")
+
 func get_duration() -> float:
-	return 20.0
+	var duration := INTRO + OUTRO
+	for stage in STAGES:
+		duration += float(stage.seconds) + BREAK
+	return duration
 
 func run() -> void:
-	var edges: Array[int] = [3, 0, 1, 2, 3]
-	var gaps: Array[int] = [2, 5, 3, 5, 3]
-	var directions: Array[Vector2] = [Vector2.DOWN, Vector2.LEFT, Vector2.UP, Vector2.RIGHT]
-	await wait(0.55)
-	for i in edges.size():
-		var edge: int = edges[i]
-		var direction: Vector2 = directions[edge]
-		cue_edge(edge, 0)
-		await wait(0.85)
-		phrase(0 if i % 2 == 0 else 1, 1, gaps[i], 82.0, PALE if i % 2 == 0 else VIOLET, edge)
-		beat()
-		await wait(0.65)
-		var origin: Vector2 = -direction * 84.0
-		var remaining := 1.95
-		match i % 3:
-			0:
-				# Веер на позицию души в момент залпа; после вспышки можно уйти.
-				var aim := _aim_from(origin, direction)
-				for angle in [-0.23, 0.0, 0.23]:
-					_fire_note(origin, aim.rotated(angle) * 67.0)
-			1:
-				# Три отдельных удара, каждый выбирает новую позицию игрока.
-				for echo in 3:
-					_fire_note(origin, _aim_from(origin, direction) * 72.0)
-					if echo < 2:
-						await wait(0.22)
-				remaining -= 0.44
-			2:
-				# Прямой аккорд оставляет между нотами коридоры для уклонения.
-				var tangent := direction.orthogonal()
-				for offset in [-43.0, 0.0, 43.0]:
-					_fire_note(origin + tangent * offset, direction * 75.0)
-		beat()
-		await wait(remaining)
+	await _wait(INTRO)
+	for stage in STAGES:
+		var attack: Node2D = stage.scene.instantiate()
+		# Оригинальные сцены работают относительно центра душевой клетки.
+		if attack is StarwalkerAttack:
+			attack.caster = caster as Monster
+		add_child(attack)
+		if is_instance_valid(caster) and caster.has_method("attack_pulse"):
+			caster.call("attack_pulse")
+		Sounds.play("snd_power", 0.28)
+		await _wait(float(stage.seconds))
+		if is_instance_valid(attack):
+			attack.queue_free()
+		await _wait(BREAK)
 
-func _aim_from(origin: Vector2, fallback: Vector2) -> Vector2:
-	var aim: Vector2 = (soul_pos() - origin).normalized()
-	return aim if aim.length_squared() > 0.01 else fallback
-
-func _fire_note(origin: Vector2, velocity: Vector2) -> void:
-	var note = shot(origin, velocity, PINK, 14, 0, 3.5)
-	note.life = 3.2
+func _wait(seconds: float) -> Signal:
+	var timer := Timer.new()
+	timer.one_shot = true
+	timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
+	add_child(timer)
+	timer.timeout.connect(timer.queue_free)
+	timer.start(seconds)
+	return timer.timeout

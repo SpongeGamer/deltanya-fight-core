@@ -38,7 +38,11 @@ func is_moving(threshold: float = 1.0) -> bool:
 func hurt(p_damage: int, p_ignore_defense: bool = false) -> void:
 	if invulnerable:
 		return
-	if p_ignore_defense and get_parent().has_method("hurt_unmitigated"):
+	# В финальном попурри используются чужие Pellet-сцены. Они тоже должны
+	# снимать ровно 25 HP, как остальные атаки Сереги, независимо от брони.
+	if get_tree().get_first_node_in_group("serega_finale_remix") and get_parent().has_method("hurt_unmitigated"):
+		get_parent().hurt_unmitigated(25)
+	elif p_ignore_defense and get_parent().has_method("hurt_unmitigated"):
 		get_parent().hurt_unmitigated(p_damage)
 	else:
 		get_parent().hurt(5 * p_damage)
