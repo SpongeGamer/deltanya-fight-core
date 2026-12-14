@@ -26,6 +26,10 @@ var _sprite: Sprite2D
 var _trail: Array[Vector2] = []
 
 func _ready() -> void:
+	# У Soul урон снаряда умножается на 5 до учета защиты персонажа.
+	# Ограничение здесь действует только на атаки Сереги и не дает двум
+	# случайным касаниям мгновенно закончить бой.
+	damage = mini(damage, 7)
 	collision_layer = 2
 	collision_mask = 1
 	graze_points = 2

@@ -50,6 +50,18 @@ func _start_battle(battle_scene_path: String) -> void:
 func _on_battle_ended() -> void:
 	print("fight_trigger: _on_battle_ended вызван, is_knyaz=", _is_knyaz_battle)
 
+	# При поражении battle.gd уже запускает переход на экран поражения и
+	# снимает battle_in_progress. В этот момент исходная сцена может быть
+	# удалена, поэтому ее нельзя восстанавливать через current_scene.
+	if not Global.battle_in_progress:
+		_canvas_layer = null
+		return
+
+	var tree := get_tree()
+	if tree == null:
+		Global.battle_in_progress = false
+		return
+
 	for i in Global.party.size():
 		if i < Global.characters.size() and is_instance_valid(Global.characters[i]):
 			PartyData.save_from_character(Global.party[i], Global.characters[i])
@@ -61,7 +73,8 @@ func _on_battle_ended() -> void:
 	if is_instance_valid(_canvas_layer):
 		_canvas_layer.queue_free()
 
-	get_tree().current_scene.show()
+	if is_instance_valid(tree.current_scene):
+		tree.current_scene.show()
 
 	if _player:
 		_player.can_move = false
@@ -77,7 +90,7 @@ func _on_battle_ended() -> void:
 	print("fight_trigger: проверяем катсцену, is_knyaz=", _is_knyaz_battle, " cutscene_done=", Global.get_flag("knyaz_cutscene_done"))
 
 	if _is_knyaz_battle and not Global.get_flag("knyaz_cutscene_done"):
-		var bar := get_tree().current_scene
+		var bar := tree.current_scene
 		print("fight_trigger: current_scene=", bar.name, " has_method=", bar.has_method("start_post_knyaz_cutscene"))
 		if bar.has_method("start_post_knyaz_cutscene"):
 			bar.start_post_knyaz_cutscene(_player)
