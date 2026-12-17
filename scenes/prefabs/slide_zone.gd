@@ -2,6 +2,8 @@ extends Area2D
 
 @export var slide_duration: float = 1.5
 @export var slide_distance: float = 200.0
+@export var player_extra_distance: float = 30.0
+@export var companion_spacing: float = 32.0
 @export var slide_sound: String = "snd_noise"
 @export var slide_animation_name: String = "slide"
 @export var auto_reset: bool = false
@@ -21,6 +23,7 @@ var _original_player_last_direction := Vector2.DOWN
 var _sliders_total := 0
 var _sliders_started := 0
 var _sliders_completed := 0
+var _player_slide_end := Vector2.ZERO
 
 func _ready() -> void:
 	if not body_entered.is_connected(_on_body_entered):
@@ -57,10 +60,11 @@ func _trigger_slide() -> void:
 	_sliders_total = 1 + _companions.size()
 	_sliders_started = 0
 	_sliders_completed = 0
-	_slide_character(_player, 0.0)
+	_player_slide_end = _player.global_position + Vector2(0, slide_distance + player_extra_distance)
+	_slide_character(_player, 0.0, _player_slide_end)
 	# Each path is awaited independently: no companion's signal can be missed.
 	for i in range(_companions.size()):
-		_slide_companion(_companions[i], companions_delay * (i + 1))
+		_slide_companion(_companions[i], companions_delay * (i + 1), i)
 	_on_slides_scheduled()
 	var tree := get_tree()
 	while is_inside_tree() and _sliders_completed < _sliders_total:
@@ -78,7 +82,7 @@ func _find_companions() -> void:
 			if node != _player and node is Companion and not _companions.has(node):
 				_companions.append(node)
 
-func _slide_companion(companion: Companion, delay: float) -> void:
+func _slide_companion(companion: Companion, delay: float, index: int) -> void:
 	if not is_instance_valid(companion):
 		_sliders_started += 1
 		_sliders_completed += 1
@@ -87,9 +91,13 @@ func _slide_companion(companion: Companion, delay: float) -> void:
 		var path: Array[Vector2] = [gathering_point.global_position]
 		companion.start_cutscene_path(path)
 		await companion.cutscene_path_finished
-	await _slide_character(companion, delay)
+	# Точка финиша зависит от игрока, а не от точки сбора напарника.
+	# Иначе напарник, подошедший к сбору дальше игрока, обгоняет его.
+	var end_pos := Vector2(companion.global_position.x,
+		_player_slide_end.y - companion_spacing * (index + 1))
+	await _slide_character(companion, delay, end_pos)
 
-func _slide_character(character: Node2D, delay: float) -> void:
+func _slide_character(character: Node2D, delay: float, end_pos: Vector2) -> void:
 	if delay > 0.0:
 		await get_tree().create_timer(delay).timeout
 	if not is_instance_valid(character):
@@ -105,7 +113,6 @@ func _slide_character(character: Node2D, delay: float) -> void:
 		sprite.speed_scale = 1.0
 		sprite.play(slide_animation_name)
 	_sliders_started += 1
-	var end_pos := character.global_position + Vector2(0, slide_distance)
 	var tween := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(character, "global_position", end_pos, slide_duration)
 	await tween.finished
