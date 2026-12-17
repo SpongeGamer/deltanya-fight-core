@@ -59,7 +59,7 @@ font = ExtResource("6_3osdd")
 font_size = 20
 font_color = Color(1, 1, 0, 1)
 
-[node name="TitleScreen" type="Node2D"]
+[node name="TitleScreen" type="Node2D" groups=["scene_manages_party"]]
 script = ExtResource("1_ts")
 
 [node name="Background" type="AnimatedSprite2D" parent="."]

@@ -41,9 +41,38 @@ func _start() -> void:
 	scroll.tween_property(self, "position:y", end_y, total_height * 0.055)
 	await scroll.finished
 
-	# Ждём и возвращаемся в главное меню
-	await get_tree().create_timer(5.0).timeout
-	get_tree().change_scene_to_file("res://scenes/menus/title_screen/title_screen.tscn")
+	# Прохождение открывает новый титульный экран независимо от слота.
+	Global.mark_game_completed()
+	_finish_to_title()
+
+func _finish_to_title() -> void:
+	# Музыка затихает одновременно с осветлением, а не обрывается.
+	Sounds.fade_out_current(2.2)
+	var white_layer := CanvasLayer.new()
+	white_layer.layer = 100
+	white_layer.add_to_group("credits_title_white")
+	get_tree().root.add_child(white_layer)
+	var white := ColorRect.new()
+	white.name = "White"
+	white.color = Color(1.0, 1.0, 1.0, 0.0)
+	white.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	white_layer.add_child(white)
+	white.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var fade := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	fade.tween_interval(0.25)
+	fade.tween_callback(Callable(Sounds, "play").bind("mus_cymbal", 0.8))
+	fade.tween_property(white, "color:a", 1.0, 2.3)
+	await fade.finished
+
+	# Белый слой живет в root и не пропадает на кадр при смене сцены.
+	var cymbal := Sounds.sounds.get("mus_cymbal") as AudioStreamPlayer
+	if is_instance_valid(cymbal) and cymbal.playing:
+		await cymbal.finished
+	var error := get_tree().change_scene_to_file("res://scenes/menus/title_screen/title_screen.tscn")
+	if error != OK:
+		white_layer.queue_free()
+		push_error("Не удалось открыть главное меню: %s" % error_string(error))
 
 func _get_content_height() -> float:
 	var max_y := 0.0

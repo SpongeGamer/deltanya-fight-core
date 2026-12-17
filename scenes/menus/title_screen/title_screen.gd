@@ -11,6 +11,26 @@ const C_BORDER_DIM := Color(0.25, 0.38, 0.38, 1.0)
 const MIN_DB := -60.0
 const VOL_STEP := 5
 
+# Герои и друзья из финального дома, а также Серега.
+# Для листов движения используется первый кадр светлого мира.
+const FINALE_CAST: Array[Dictionary] = [
+	{"texture": preload("res://assets/NPC/NPC_Dasha_M.png"), "frames": 1, "height": 76.0},
+	{"texture": preload("res://assets/NPC/NPC_Alina.png"), "frames": 1, "height": 80.0},
+	{"texture": preload("res://assets/NPC/NPC_Anya.png"), "frames": 1, "height": 76.0},
+	{"texture": preload("res://assets/NPC/NPC_Max.png"), "frames": 1, "height": 80.0},
+	{"texture": preload("res://assets/main_characters/light_nikita_down.png"), "frames": 4, "height": 76.0},
+	{"texture": preload("res://assets/main_characters/light_egor_down.png"), "frames": 4, "height": 80.0},
+	{"texture": preload("res://assets/main_characters/light_anne_down.png"), "frames": 4, "height": 76.0},
+	{"texture": preload("res://assets/main_characters/light_kate_down.png"), "frames": 4, "height": 80.0},
+	{"texture": preload("res://assets/NPC/NPC_Ksuha.png"), "frames": 1, "height": 76.0},
+	{"texture": preload("res://assets/NPC/NPC_Den.png"), "frames": 1, "height": 80.0},
+	{"texture": preload("res://assets/main_characters/light_serega.png"), "frames": 1, "height": 76.0},
+]
+const FINALE_CATS: Array[Dictionary] = [
+	{"texture": preload("res://fighters/characters/kate/res/тишка.png"), "frames": 1, "height": 23.0, "x": 18.0},
+	{"texture": preload("res://fighters/monsters/nikita/res/ksuha_projectile.png"), "frames": 2, "height": 13.0, "x": 621.0},
+]
+
 const CONTROL_ACTIONS := {
 	"Вверх":       "up",
 	"Вниз":        "down",
@@ -112,13 +132,65 @@ func _ready() -> void:
 	_refresh_settings_values()
 	_refresh_ctrl_values()
 	_update_cursor()
-
-	modulate.a = 0.0
-	var tw := create_tween()
-	tw.tween_property(self, "modulate:a", 1.0, 0.5)
-	tw.tween_callback(func(): _ready_for_input = true)
+	if Global.game_completed:
+		_build_finale_cast()
 
 	Sounds.set_music("menu_music", 0.8)
+	var white_layer := get_tree().get_first_node_in_group("credits_title_white") as CanvasLayer
+	var white: ColorRect
+	if is_instance_valid(white_layer):
+		white = white_layer.get_node_or_null("White") as ColorRect
+	if white:
+		# Музыка и картинка проявляются вместе из белого экрана титров.
+		modulate.a = 1.0
+		var menu_player := Sounds.music.get("menu_music") as AudioStreamPlayer
+		var target_volume := menu_player.volume_linear if is_instance_valid(menu_player) else 0.0
+		if is_instance_valid(menu_player):
+			menu_player.volume_linear = 0.0
+		var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_interval(0.15)
+		tw.tween_property(white, "color:a", 0.0, 1.6)
+		if is_instance_valid(menu_player):
+			tw.parallel().tween_property(menu_player, "volume_linear", target_volume, 1.6)
+		tw.tween_callback(white_layer.queue_free)
+		tw.tween_callback(func(): _ready_for_input = true)
+	else:
+		if is_instance_valid(white_layer):
+			white_layer.queue_free()
+		modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_property(self, "modulate:a", 1.0, 0.5)
+		tw.tween_callback(func(): _ready_for_input = true)
+
+func _build_finale_cast() -> void:
+	var stage := FinaleStage.new()
+	_main_screen.add_child(stage)
+	# Композиция находится только на главном экране, под кнопками.
+	for i in FINALE_CAST.size():
+		_add_finale_sprite(stage, FINALE_CAST[i], 56.0 + 52.0 * i, i)
+	for i in FINALE_CATS.size():
+		_add_finale_sprite(stage, FINALE_CATS[i], float(FINALE_CATS[i]["x"]), i + FINALE_CAST.size())
+
+func _add_finale_sprite(stage: Node2D, entry: Dictionary, x: float, index: int) -> void:
+	var texture: Texture2D = entry["texture"]
+	var height := float(entry["height"])
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.hframes = int(entry["frames"])
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.scale = Vector2.ONE * (height / float(texture.get_height()))
+	sprite.position = Vector2(x, 462.0 - height / 2.0)
+	stage.add_child(sprite)
+	# Едва заметное дыхание, без беготни и перекрытия пунктов меню.
+	var bob := sprite.create_tween().set_loops()
+	bob.tween_interval(float(index % 4) * 0.13)
+	bob.tween_property(sprite, "position:y", sprite.position.y - 1.2, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	bob.tween_property(sprite, "position:y", sprite.position.y, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+class FinaleStage extends Node2D:
+	func _draw() -> void:
+		# Тонкая общая линия визуально собирает персонажей в одну группу.
+		draw_line(Vector2(26, 467), Vector2(614, 467), Color(0.34, 0.57, 0.54, 0.65), 1.0)
 
 # ── Сохранения ───────────────────────────────────────
 func _save_path(i: int) -> String:

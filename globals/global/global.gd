@@ -13,6 +13,7 @@ const GREEN := Color("#00ff00")
 const CENTER := Vector2(308.0, 171.0)
 
 const SAVE_PATH_FMT := "user://save_%d.json"
+const PROGRESS_PATH := "user://game_progress.cfg"
 
 const CHARACTER_SCENES := {
 	"anne":   "res://fighters/characters/anne/anne.tscn",
@@ -74,6 +75,8 @@ var current_save_slot := 0   # активный слот (0–2)
 var chapter := 2
 
 var flags: Dictionary = {}
+## Открытие финального титульного экрана общее для всех игровых слотов.
+var game_completed := false
 var gold := 0
 
 var shrumps_killed: int = 0
@@ -88,6 +91,29 @@ func set_flag(p_key: String, p_value: bool = true) -> void:
 
 func get_flag(p_key: String) -> bool:
 	return flags.get(p_key, false)
+
+func mark_game_completed() -> void:
+	game_completed = true
+	var config := ConfigFile.new()
+	if FileAccess.file_exists(PROGRESS_PATH):
+		var load_error := config.load(PROGRESS_PATH)
+		if load_error != OK:
+			push_error("Не удалось прочитать файл общего прогресса: %s" % error_string(load_error))
+			return
+	config.set_value("progress", "game_completed", true)
+	var save_error := config.save(PROGRESS_PATH)
+	if save_error != OK:
+		push_error("Не удалось сохранить прохождение: %s" % error_string(save_error))
+
+func _load_global_progress() -> void:
+	if not FileAccess.file_exists(PROGRESS_PATH):
+		return
+	var config := ConfigFile.new()
+	var err := config.load(PROGRESS_PATH)
+	if err == OK:
+		game_completed = bool(config.get_value("progress", "game_completed", false))
+	else:
+		push_warning("Не удалось прочитать общий прогресс: %s" % error_string(err))
 
 func save_game(p_scene_path: String, p_player_position: Vector2) -> void:
 	# Предметы: сохраняем resource_path; "" = пустой слот
@@ -198,6 +224,7 @@ func tp_percent_to_absolute(p_percent: float) -> float:
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_load_global_progress()
 
 func _process(delta: float) -> void:
 	if not get_tree().paused:
