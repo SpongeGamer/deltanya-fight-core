@@ -1,4 +1,4 @@
-[gd_scene load_steps=122 format=4 uid="uid://2hx135ha2frj"]
+[gd_scene load_steps=130 format=4 uid="uid://2hx135ha2frj"]
 
 [ext_resource type="Script" uid="uid://bu4i8rcn336u4" path="res://scenes/overworld/final_house_scene.gd" id="1_xp1xc"]
 [ext_resource type="Script" uid="uid://ct404q8dpij18" path="res://scripts/overworld/camera_controller.gd" id="2_5h3wo"]
@@ -40,7 +40,6 @@
 [ext_resource type="Texture2D" uid="uid://cqy5ket8glcrj" path="res://assets/portraits/test_nikita.png" id="42_o2oq4"]
 [ext_resource type="AudioStream" uid="uid://cm43woeabjnrl" path="res://globals/sounds/voices/nikita_voice.ogg" id="43_kqe6t"]
 [ext_resource type="Texture2D" uid="uid://ccufgyq5lb856" path="res://assets/NPC/NPC_Anya.png" id="44_wrmt0"]
-[ext_resource type="Texture2D" uid="uid://p4gy0jn0txss" path="res://assets/NPC/NPC_Error.png" id="45_6qgqs"]
 [ext_resource type="AudioStream" uid="uid://bovywaltmk86x" path="res://globals/sounds/voices/anne_voice.ogg" id="46_7je12"]
 [ext_resource type="Texture2D" uid="uid://yoyve1x0nmc8" path="res://assets/NPC/NPC_Alina.png" id="47_dys2n"]
 [ext_resource type="Texture2D" uid="uid://cl2dqcauhnl7r" path="res://assets/NPC/NPC_Den.png" id="49_lkaw3"]
@@ -351,7 +350,7 @@ blend_mode = 2
 script = ExtResource("33_o0dio")
 speaker_name = "Даша"
 speaker_img = ExtResource("35_kklv2")
-text = "Дорогая Аня! Хочу поздравить тебя с днем рождения, пожелать тебе всего самого наилучшего! "
+text = "Дорогая Аня! Хочу поздравить тебя с наступающим новым годом, пожелать тебе всего самого наилучшего! "
 text_speed = 12.0
 text_sound = ExtResource("36_xp1xc")
 text_volume_db = -5
@@ -392,7 +391,7 @@ packet_sequence = SubResource("OggPacketSequence_q6o4a")
 script = ExtResource("33_o0dio")
 speaker_name = "Даша"
 speaker_img = SubResource("CompressedTexture2D_dsuly")
-text = "Ну там письки попки какашечки, с днем рождения!"
+text = "Ну там письки попки какашечки, с новым годом!"
 text_speed = 12.0
 text_sound = SubResource("AudioStreamOggVorbis_skslq")
 text_volume_db = -5
@@ -438,12 +437,28 @@ text_volume_pitch_min = 1.0
 text_volume_pitch_max = 1.0
 metadata/_custom_type_script = "uid://dpl3myc5lbyaq"
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_kklv2"]
+load_path = "res://.godot/imported/NPC_Max.png-b19cc606d980b5549487e4046bd3d596.ctex"
+
+[sub_resource type="AudioStreamOggVorbis" id="AudioStreamOggVorbis_dsuly"]
+packet_sequence = SubResource("OggPacketSequence_q7apa")
+
+[sub_resource type="Resource" id="Resource_6qgqs"]
+script = ExtResource("33_o0dio")
+speaker_name = "Макс"
+speaker_img = SubResource("CompressedTexture2D_kklv2")
+text = "С наступающим новым годом!"
+text_speed = 12.0
+text_sound = SubResource("AudioStreamOggVorbis_dsuly")
+text_volume_pitch_min = 1.0
+text_volume_pitch_max = 1.0
+metadata/_custom_type_script = "uid://dpl3myc5lbyaq"
+
 [sub_resource type="Resource" id="Resource_dsuly"]
 script = ExtResource("33_o0dio")
 speaker_name = "Никита"
 speaker_img = ExtResource("42_o2oq4")
-text = "Ну и приключение выдалось, да?
-Я рад что все хорошо и мы дома.
+text = "Я рад что все хорошо и мы дома.
 Пообщайся с друзьями, потом решим свои вопросы."
 text_speed = 12.0
 text_sound = ExtResource("43_kqe6t")
@@ -454,8 +469,8 @@ metadata/_custom_type_script = "uid://dpl3myc5lbyaq"
 [sub_resource type="Resource" id="Resource_5rnp7"]
 script = ExtResource("33_o0dio")
 speaker_name = "Аня"
-speaker_img = ExtResource("45_6qgqs")
-text = "Это должен был быть тестовый диалог, но увы, Аню пока не нарисовали."
+speaker_img = ExtResource("44_wrmt0")
+text = "Аня блин блядь Я забыл Аню добавить текст пиздееец"
 text_speed = 12.0
 text_sound = ExtResource("46_7je12")
 text_volume_db = 8
@@ -525,6 +540,23 @@ text_volume_pitch_min = 1.0
 text_volume_pitch_max = 1.0
 metadata/_custom_type_script = "uid://dpl3myc5lbyaq"
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_fonc6"]
+load_path = "res://.godot/imported/NPC_Den.png-e10164501c3a16b0894a352cfbda5442.ctex"
+
+[sub_resource type="AudioStreamOggVorbis" id="AudioStreamOggVorbis_v7f3q"]
+packet_sequence = SubResource("OggPacketSequence_u26p5")
+
+[sub_resource type="Resource" id="Resource_wbmsc"]
+script = ExtResource("33_o0dio")
+speaker_name = "Денис"
+speaker_img = SubResource("CompressedTexture2D_fonc6")
+text = "И с наступающим новым годом!"
+text_speed = 12.0
+text_sound = SubResource("AudioStreamOggVorbis_v7f3q")
+text_volume_pitch_min = 1.0
+text_volume_pitch_max = 1.0
+metadata/_custom_type_script = "uid://dpl3myc5lbyaq"
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4nvfp"]
 size = Vector2(664.44434, 666.6665)
 
@@ -548,6 +580,23 @@ text = "Жесть, Ксюха и Тишка в одной комнате.
 "
 text_speed = 14.0
 text_sound = SubResource("AudioStreamOggVorbis_trxb7")
+text_volume_pitch_min = 1.0
+text_volume_pitch_max = 1.0
+metadata/_custom_type_script = "uid://dpl3myc5lbyaq"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_sr7fv"]
+load_path = "res://.godot/imported/NPC_Ksuha.png-b641057e678465d699fa3f5e5b675951.ctex"
+
+[sub_resource type="AudioStreamOggVorbis" id="AudioStreamOggVorbis_o0dio"]
+packet_sequence = SubResource("OggPacketSequence_y0vnc")
+
+[sub_resource type="Resource" id="Resource_85sht"]
+script = ExtResource("33_o0dio")
+speaker_name = "Ксюша"
+speaker_img = SubResource("CompressedTexture2D_sr7fv")
+text = "Ух щяс Я после тестирования игры как люто вставлю сюда свои пять копеек о том как Я люблю Анечку"
+text_speed = 14.0
+text_sound = SubResource("AudioStreamOggVorbis_o0dio")
 text_volume_pitch_min = 1.0
 text_volume_pitch_max = 1.0
 metadata/_custom_type_script = "uid://dpl3myc5lbyaq"
@@ -991,7 +1040,7 @@ offset = Vector2(0, -350)
 
 [node name="DialogueArea2D" parent="NPC/NPC_Max" instance=ExtResource("31_wbmsc")]
 flag_key = "MaxFinalSpeech"
-dialogue = Array[ExtResource("32_sr7fv")]([SubResource("Resource_sr7fv"), SubResource("Resource_kklv2")])
+dialogue = Array[ExtResource("32_sr7fv")]([SubResource("Resource_sr7fv"), SubResource("Resource_kklv2"), SubResource("Resource_6qgqs")])
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="NPC/NPC_Max/DialogueArea2D"]
 position = Vector2(5.55542, 101.11119)
@@ -1043,7 +1092,7 @@ offset = Vector2(0, -350)
 
 [node name="DialogueArea2D" parent="NPC/NPC_Alina" instance=ExtResource("31_wbmsc")]
 flag_key = "AlinaFinalSpeech"
-dialogue = Array[ExtResource("32_sr7fv")]([SubResource("Resource_kj00e"), SubResource("Resource_fonc6"), SubResource("Resource_skslq")])
+dialogue = Array[ExtResource("32_sr7fv")]([SubResource("Resource_kj00e"), SubResource("Resource_fonc6"), SubResource("Resource_skslq"), SubResource("Resource_wbmsc")])
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="NPC/NPC_Alina/DialogueArea2D"]
 position = Vector2(70.00013, -560.0001)
@@ -1068,7 +1117,7 @@ offset = Vector2(0, -350)
 
 [node name="DialogueArea2D" parent="NPC/NPC_Ksuha" instance=ExtResource("31_wbmsc")]
 flag_key = "KsuhaFinalSpeech"
-dialogue = Array[ExtResource("32_sr7fv")]([SubResource("Resource_o2oq4")])
+dialogue = Array[ExtResource("32_sr7fv")]([SubResource("Resource_o2oq4"), SubResource("Resource_85sht")])
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="NPC/NPC_Ksuha/DialogueArea2D"]
 position = Vector2(-72.22217, -346.6665)

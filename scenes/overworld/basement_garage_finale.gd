@@ -19,6 +19,8 @@ var _white: ColorRect
 var _anne: Node2D
 var _egor: Node2D
 var _kate: Node2D
+var _waterfall_player: AudioStreamPlayer
+var _waterfall_original_pitch := 1.0
 
 func _ready() -> void:
 	# Сначала закрываем новую сцену белым, поэтому игрок не видит пересборку
@@ -31,6 +33,11 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await _fade_in_and_wake_up()
 	_show_dialogue()
+
+func _exit_tree() -> void:
+	# Waterfall используется и в других местах: не оставляем его замедленным.
+	if is_instance_valid(_waterfall_player):
+		_waterfall_player.pitch_scale = _waterfall_original_pitch
 
 func _make_white_cover() -> void:
 	# Подхватываем слой предыдущей сцены, не открывая ни одного кадра.
@@ -79,6 +86,8 @@ func _place_lying(actor: Node2D, where: Vector2) -> void:
 
 func _fade_in_and_wake_up() -> void:
 	await get_tree().create_timer(0.35).timeout
+	_start_finale_music()
+	Sounds.play("snd_impact", 0.7)
 	var reveal := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	reveal.tween_property(_white, "color:a", 0.0, 2.0)
 	await reveal.finished
@@ -96,6 +105,29 @@ func _fade_in_and_wake_up() -> void:
 				actor.call("_play_idle_animation")
 		await get_tree().create_timer(0.45).timeout
 	await get_tree().create_timer(0.35).timeout
+
+func _start_finale_music() -> void:
+	_waterfall_player = Sounds.music.get("waterfall") as AudioStreamPlayer
+	if not is_instance_valid(_waterfall_player):
+		return
+	_waterfall_original_pitch = _waterfall_player.pitch_scale
+	_waterfall_player.pitch_scale = 0.72
+	# set_music не меняет громкость и не перезапускает уже играющий трек.
+	if Sounds.current_song == "waterfall":
+		Sounds.stop_music()
+	Sounds.set_music("waterfall", 0.22)
+
+func _sounds_above_cue() -> DialogueFunction:
+	var cue := DialogueFunction.new()
+	cue.target_path = NodePath(".")
+	cue.function_name = "_play_sounds_above"
+	return cue
+
+func _play_sounds_above() -> void:
+	Sounds.play("snd_impact_item", 0.7)
+	await get_tree().create_timer(0.4).timeout
+	if is_inside_tree():
+		Sounds.play("snd_noise", 0.45)
 
 func _line(speaker: String, words: String, voice: AudioStream, portrait: Texture2D) -> DialogueText:
 	var line := DialogueText.new()
@@ -121,6 +153,7 @@ func _show_dialogue() -> void:
 		_line("Егор", "А как же... Никита? Ксюша? Аня? Максим? Алина? Денис?", VOICE_EGOR, PORTRAIT_EGOR),
 		_line("", "Аня молча всхлипывает...", null, null),
 		_line("Катя", "Нет, нет, нет... Да что же это... такое...", VOICE_KATE, PORTRAIT_KATE),
+		_sounds_above_cue(),
 		_line("", "Вы слышите звуки сверху.", null, null),
 		_line("Серега", "Вы чего там забыли внизу? Уронили чего?", VOICE_SEREGA, PORTRAIT_SEREGA),
 		_line("Егор", "СЕРЕГА?", VOICE_EGOR, PORTRAIT_EGOR),
@@ -174,6 +207,8 @@ func _finish_cutscene() -> void:
 	await dialogue.tree_exited
 
 	# Штатный переход держит мир черным до расстановки игрока в доме.
+	if Sounds.current_song == "waterfall":
+		await Sounds.fade_out_current(1.2)
 	Global.player_return_position = Vector2.ZERO
 	SceneTransition.travel("res://scenes/overworld/final_house_scene.tscn", "Spawnpoint", false)
 

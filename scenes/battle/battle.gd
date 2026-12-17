@@ -272,8 +272,15 @@ func _finish_serega_battle() -> void:
 	white.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var white_tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	white_tween.tween_interval(0.4)
+	white_tween.tween_callback(Callable(Sounds, "play").bind("mus_cymbal", 0.8))
 	white_tween.tween_property(white, "color:a", 1.0, 2.2)
 	await white_tween.finished
+
+	# Если звук длиннее вспышки, держим белый экран до его завершения.
+	# При отсутствии файла переход не блокируется.
+	var cymbal := Sounds.sounds.get("mus_cymbal") as AudioStreamPlayer
+	if is_instance_valid(cymbal) and cymbal.playing:
+		await cymbal.finished
 
 	# Сохраняем HP и экипировку до уничтожения боевых экземпляров.
 	for i in mini(Global.party.size(), Global.characters.size()):
