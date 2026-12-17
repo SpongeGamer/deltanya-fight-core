@@ -1,4 +1,4 @@
-[gd_scene load_steps=347 format=4 uid="uid://dclvgwrxvbt7b"]
+[gd_scene load_steps=350 format=4 uid="uid://dclvgwrxvbt7b"]
 
 [ext_resource type="Texture2D" uid="uid://cnvpfu0jd1lne" path="res://assets/tilesets/WaterfallTileset.png" id="1_7ah7t"]
 [ext_resource type="Script" uid="uid://ci4g8nd1u7llv" path="res://scenes/last_floor/last_room.gd" id="1_jp040"]
@@ -1759,6 +1759,31 @@ metadata/_custom_type_script = "uid://dpl3myc5lbyaq"
 script = ExtResource("16_b6iq8")
 target_path = NodePath("../../HelperNode")
 function_name = "start_shroompal_battle"
+function_arguments = [0]
+hide_dialogue_box = true
+metadata/_custom_type_script = "uid://dkpcd6ejbeqxq"
+
+[sub_resource type="Resource" id="Resource_shroom_variant_1"]
+script = ExtResource("16_b6iq8")
+target_path = NodePath("../../HelperNode")
+function_name = "start_shroompal_battle"
+function_arguments = [1]
+hide_dialogue_box = true
+metadata/_custom_type_script = "uid://dkpcd6ejbeqxq"
+
+[sub_resource type="Resource" id="Resource_shroom_variant_2"]
+script = ExtResource("16_b6iq8")
+target_path = NodePath("../../HelperNode")
+function_name = "start_shroompal_battle"
+function_arguments = [2]
+hide_dialogue_box = true
+metadata/_custom_type_script = "uid://dkpcd6ejbeqxq"
+
+[sub_resource type="Resource" id="Resource_shroom_variant_3"]
+script = ExtResource("16_b6iq8")
+target_path = NodePath("../../HelperNode")
+function_name = "start_shroompal_battle"
+function_arguments = [3]
 hide_dialogue_box = true
 metadata/_custom_type_script = "uid://dkpcd6ejbeqxq"
 
@@ -3478,7 +3503,7 @@ script = ExtResource("26_7b4gm")
 activate_instant = true
 only_activate_once = true
 flag_key = "shroom_fight_2"
-dialogue = Array[ExtResource("10_rt7tr")]([SubResource("Resource_mgmkm"), SubResource("Resource_2dieb")])
+dialogue = Array[ExtResource("10_rt7tr")]([SubResource("Resource_mgmkm"), SubResource("Resource_shroom_variant_1")])
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ShroomFights/ShroomFight2"]
 position = Vector2(10, -120.5)
@@ -3492,7 +3517,7 @@ script = ExtResource("26_7b4gm")
 activate_instant = true
 only_activate_once = true
 flag_key = "shroom_fight_3"
-dialogue = Array[ExtResource("10_rt7tr")]([SubResource("Resource_mgmkm"), SubResource("Resource_2dieb")])
+dialogue = Array[ExtResource("10_rt7tr")]([SubResource("Resource_mgmkm"), SubResource("Resource_shroom_variant_2")])
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ShroomFights/ShroomFight3"]
 position = Vector2(10, -120.5)
@@ -3506,7 +3531,7 @@ script = ExtResource("26_7b4gm")
 activate_instant = true
 only_activate_once = true
 flag_key = "shroom_fight_4"
-dialogue = Array[ExtResource("10_rt7tr")]([SubResource("Resource_mgmkm"), SubResource("Resource_2dieb")])
+dialogue = Array[ExtResource("10_rt7tr")]([SubResource("Resource_mgmkm"), SubResource("Resource_shroom_variant_3")])
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ShroomFights/ShroomFight4"]
 position = Vector2(10, -120.5)

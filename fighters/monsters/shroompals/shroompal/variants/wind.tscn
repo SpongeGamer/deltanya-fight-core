@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://fighters/monsters/shroompals/shroompal/shroompal.tscn" id="1"]
+
+[node name="ShroompalWind" instance=ExtResource("1")]
+encounter_variant = 0

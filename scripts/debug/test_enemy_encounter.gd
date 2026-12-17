@@ -98,9 +98,19 @@ func start_captcha_battle() -> void:
 	Global.load_party_characters()
 	_start_battle("res://scenes/battle/battle.tscn")
 
-func start_shroompal_battle() -> void:
+const SHROOM_VARIANTS: Array[PackedScene] = [
+	preload("res://fighters/monsters/shroompals/shroompal/variants/wind.tscn"),
+	preload("res://fighters/monsters/shroompals/shroompal/variants/burrow.tscn"),
+	preload("res://fighters/monsters/shroompals/shroompal/variants/gates.tscn"),
+	preload("res://fighters/monsters/shroompals/shroompal/variants/root.tscn"),
+]
+
+func start_shroompal_battle(encounter_variant: int = -1) -> void:
 	Global.monsters.clear()
-	Global.monsters.append(preload("res://fighters/monsters/shroompals/shroompal/shroompal.tscn").instantiate())
+	var scene := preload("res://fighters/monsters/shroompals/shroompal/shroompal.tscn")
+	if encounter_variant >= 0 and encounter_variant < SHROOM_VARIANTS.size():
+		scene = SHROOM_VARIANTS[encounter_variant]
+	Global.monsters.append(scene.instantiate())
 	Global.load_party_characters()
 	_start_battle("res://scenes/battle/battle.tscn")
 

@@ -1,7 +1,7 @@
 extends Monster
 class_name ShroomPal
-## Шрумп — грибной кот. Шесть атак, первый круг идёт в фиксированном
-## порядке (знакомство), дальше — перемешанно и чуть сложнее.
+## Шрумп — грибной кот. У каждой лесной встречи своя первая атака,
+## затем идут шесть общих; следующие круги перемешаны и чуть сложнее.
 ## Перед атакой фраза-подсказка намекает, что будет дальше.
 
 const ATTACK_SCENES: Array[PackedScene] = [
@@ -11,6 +11,10 @@ const ATTACK_SCENES: Array[PackedScene] = [
 	preload("res://fighters/monsters/shroompals/shroompal/attacks/cap_hop/cap_hop.tscn"),
 	preload("res://fighters/monsters/shroompals/shroompal/attacks/purr_waves/purr_waves.tscn"),
 	preload("res://fighters/monsters/shroompals/shroompal/attacks/bloom/bloom.tscn"),
+	preload("res://fighters/monsters/shroompals/shroompal/attacks/spore_wind/spore_wind.tscn"),
+	preload("res://fighters/monsters/shroompals/shroompal/attacks/burrow_bloom/burrow_bloom.tscn"),
+	preload("res://fighters/monsters/shroompals/shroompal/attacks/spore_gates/spore_gates.tscn"),
+	preload("res://fighters/monsters/shroompals/shroompal/attacks/hunting_root/hunting_root.tscn"),
 ]
 
 const HINTS: Array[String] = [
@@ -20,9 +24,19 @@ const HINTS: Array[String] = [
 	"  * Земля под ногами вот-вот прорастет.\n  * Душа вдруг стала тяжелее.",
 	"  * Шрумп мурлычет.\n  * Голубое - замри. Оранжевое - двигайся.",
 	"  * Шляпа Шрумпа набухает. Скоро цветение.",
+	"  * Котогрибы набирают воздух для спорового ветра.",
+	"  * Из пола и потолка пробиваются шляпки.",
+	"  * Два грибка перемигиваются.",
+	"  * Котогриб нащупывает корнями путь к душе.",
 ]
 
 const BASE_SCALE := Vector2(0.2, 0.2)
+const ORIGINAL_ATTACK_COUNT := 6
+const VARIANT_COUNT := 4
+
+## -1 сохраняет старый порядок в тестовой комнате и других встречах.
+## Наследуемые сцены хранят номер, в том числе для повтора после поражения.
+@export_range(-1, 3) var encounter_variant := -1
 
 var _queue: Array[int] = []
 var _cycle := 0
@@ -36,8 +50,12 @@ func _ready() -> void:
 
 func _refill_queue(last := -1) -> void:
 	_queue.clear()
-	for i in ATTACK_SCENES.size():
+	if _cycle == 0 and encounter_variant >= 0 and encounter_variant < VARIANT_COUNT:
+		_queue.append(ORIGINAL_ATTACK_COUNT + encounter_variant)
+	for i in ORIGINAL_ATTACK_COUNT:
 		_queue.append(i)
+	if _cycle > 0 and encounter_variant >= 0 and encounter_variant < VARIANT_COUNT:
+		_queue.append(ORIGINAL_ATTACK_COUNT + encounter_variant)
 	if _cycle > 0:
 		_queue.shuffle()
 		if _queue[0] == last:
